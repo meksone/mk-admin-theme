@@ -3,7 +3,7 @@
  * Plugin Name: MK Admin Theme
  * Plugin URI:  https://meksone.com
  * Description: Custom WordPress admin theme with Poppins font, rounded corners, and a blue/yellow palette. Fully customizable via Settings > Impostazioni tema admin.
- * Version:     1.0.33
+ * Version:     1.0.34
  * Author:      Manuel Serrenti (meksONE)
  * Author URI:  https://meksone.com
  * License:     GPL-2.0+
@@ -15,9 +15,20 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'MK_ADMIN_THEME_VERSION', '1.0.33' );
+define( 'MK_ADMIN_THEME_VERSION', '1.0.34' );
 define( 'MK_ADMIN_THEME_URL',     plugin_dir_url( __FILE__ ) );
 define( 'MK_ADMIN_THEME_PATH',    plugin_dir_path( __FILE__ ) );
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Auto-updates from GitHub releases (uses the mk-admin-theme.zip release asset)
+// ──────────────────────────────────────────────────────────────────────────────
+require_once MK_ADMIN_THEME_PATH . 'lib/plugin-update-checker/plugin-update-checker.php';
+$mk_admin_theme_updater = \YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
+    'https://github.com/meksone/mk-admin-theme/',
+    __FILE__,
+    'mk-admin-theme'
+);
+$mk_admin_theme_updater->getVcsApi()->enableReleaseAssets();
 
 function mk_admin_theme_load_textdomain() {
     load_plugin_textdomain( 'mk-admin-theme', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
@@ -158,6 +169,7 @@ function mk_admin_theme_get_font_url( $font ) {
         'Poppins'    => 'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap',
         'Lexend'     => 'https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap',
         'Montserrat' => 'https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap',
+        'Roboto'     => 'https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap',
     ];
     return $fonts[ $font ] ?? $fonts['Poppins'];
 }
@@ -208,7 +220,7 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 
 function mk_admin_theme_css_vars() {
-    $allowed_fonts = [ 'Poppins', 'Lexend', 'Montserrat' ];
+    $allowed_fonts = [ 'Poppins', 'Lexend', 'Montserrat', 'Roboto' ];
     $font = mk_admin_theme_get( 'font_family' );
     $font = in_array( $font, $allowed_fonts, true ) ? $font : 'Poppins';
 
@@ -769,7 +781,7 @@ function mk_admin_theme_settings_page() {
                     <td>
                         <?php
                         $current_font = mk_admin_theme_get( 'font_family' ) ?: 'Poppins';
-                        $font_options = [ 'Poppins', 'Lexend', 'Montserrat' ];
+                        $font_options = [ 'Poppins', 'Lexend', 'Montserrat', 'Roboto' ];
                         ?>
                         <select id="mk_font_family" name="mk_admin_theme_options[font_family]">
                             <?php foreach ( $font_options as $f ) : ?>

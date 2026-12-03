@@ -1,5 +1,10 @@
 # Changelog – MK Admin Theme
 
+## [1.0.34] – 2026-12-03
+### Added
+- Roboto added to the font list (Google Fonts URL + bundled `fonts/Roboto.woff2` for local mode)
+- Automatic updates from GitHub releases via bundled Plugin Update Checker (`lib/plugin-update-checker`, v6.0); uses the `mk-admin-theme.zip` release asset
+
 ## [1.0.33] – 2026-12-03
 ### Added
 - New "Font locali" checkbox in Tipografia: loads bundled WOFF2 files (`fonts/`, latin subset of Poppins, Lexend, Montserrat) via `fonts/fonts.css` instead of Google Fonts; applies to admin, login page and frontend admin bar. Default off
