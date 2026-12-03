@@ -3,7 +3,7 @@
  * Plugin Name: MK Admin Theme
  * Plugin URI:  https://meksone.com
  * Description: Custom WordPress admin theme with Poppins font, rounded corners, and a blue/yellow palette. Fully customizable via Settings > Impostazioni tema admin.
- * Version:     1.0.34
+ * Version:     1.0.35
  * Author:      Manuel Serrenti (meksONE)
  * Author URI:  https://meksone.com
  * License:     GPL-2.0+
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'MK_ADMIN_THEME_VERSION', '1.0.34' );
+define( 'MK_ADMIN_THEME_VERSION', '1.0.35' );
 define( 'MK_ADMIN_THEME_URL',     plugin_dir_url( __FILE__ ) );
 define( 'MK_ADMIN_THEME_PATH',    plugin_dir_path( __FILE__ ) );
 
@@ -182,6 +182,16 @@ function mk_admin_theme_font_stylesheet_url( $font ) {
     }
     return mk_admin_theme_get_font_url( $font );
 }
+
+// Elementor One hardcodes a Google Fonts URL (Roboto) in its admin assets, with no filter.
+// In local-fonts mode drop its <link> tag; Roboto is already declared in fonts/fonts.css.
+// Filtering the tag (not dequeuing) works regardless of when Elementor enqueues it.
+add_filter( 'style_loader_tag', function ( $tag, $handle ) {
+    if ( 'elementor-one-admin-fonts' === $handle && mk_admin_theme_get( 'font_local' ) === '1' ) {
+        return '';
+    }
+    return $tag;
+}, 10, 2 );
 
 function mk_admin_theme_enqueue() {
     $font = mk_admin_theme_get( 'font_family' ) ?: 'Poppins';

@@ -1,5 +1,9 @@
 # Changelog – MK Admin Theme
 
+## [1.0.35] – 2026-12-03
+### Fixed
+- With "Font locali" on, the Google Fonts stylesheet hardcoded by Elementor One (`elementor-one-admin-fonts`, Roboto) is no longer output in wp-admin; the bundled local Roboto is used instead
+
 ## [1.0.34] – 2026-12-03
 ### Added
 - Roboto added to the font list (Google Fonts URL + bundled `fonts/Roboto.woff2` for local mode)
