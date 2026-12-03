@@ -3,7 +3,7 @@
  * Plugin Name: MK Admin Theme
  * Plugin URI:  https://meksone.com
  * Description: Custom WordPress admin theme with Poppins font, rounded corners, and a blue/yellow palette. Fully customizable via Settings > Impostazioni tema admin.
- * Version:     1.0.32
+ * Version:     1.0.33
  * Author:      Manuel Serrenti (meksONE)
  * Author URI:  https://meksone.com
  * License:     GPL-2.0+
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'MK_ADMIN_THEME_VERSION', '1.0.32' );
+define( 'MK_ADMIN_THEME_VERSION', '1.0.33' );
 define( 'MK_ADMIN_THEME_URL',     plugin_dir_url( __FILE__ ) );
 define( 'MK_ADMIN_THEME_PATH',    plugin_dir_path( __FILE__ ) );
 
@@ -67,6 +67,7 @@ function mk_admin_theme_defaults() {
         'sidebar_resize_logo'        => '',
         // Typography
         'font_family'                => 'Poppins',
+        'font_local'                 => '0',
         // Admin bar custom links ("Label|URL" one per line)
         'admin_bar_links'            => '',
         // Palette switching
@@ -161,11 +162,20 @@ function mk_admin_theme_get_font_url( $font ) {
     return $fonts[ $font ] ?? $fonts['Poppins'];
 }
 
+// Font stylesheet URL: bundled @font-face file when "local fonts" is on, Google Fonts otherwise.
+// Both serve the same family names, so the font-family rules work unchanged.
+function mk_admin_theme_font_stylesheet_url( $font ) {
+    if ( mk_admin_theme_get( 'font_local' ) === '1' ) {
+        return MK_ADMIN_THEME_URL . 'fonts/fonts.css';
+    }
+    return mk_admin_theme_get_font_url( $font );
+}
+
 function mk_admin_theme_enqueue() {
     $font = mk_admin_theme_get( 'font_family' ) ?: 'Poppins';
     wp_enqueue_style(
         'mk-admin-font',
-        mk_admin_theme_get_font_url( $font ),
+        mk_admin_theme_font_stylesheet_url( $font ),
         [],
         null
     );
@@ -193,7 +203,7 @@ add_action( 'wp_enqueue_scripts', function () {
         return;
     }
     $font = mk_admin_theme_get( 'font_family' ) ?: 'Poppins';
-    wp_enqueue_style( 'mk-admin-font-frontend', mk_admin_theme_get_font_url( $font ), [], null );
+    wp_enqueue_style( 'mk-admin-font-frontend', mk_admin_theme_font_stylesheet_url( $font ), [], null );
     wp_add_inline_style( 'mk-admin-font-frontend', '#wpadminbar, #wpadminbar *:not(.dashicons):not([class*="dashicons"]):not(.ab-icon) { font-family: \'' . esc_attr( $font ) . '\', sans-serif !important; } #wpadminbar .ab-icon, #wpadminbar .dashicons, #wpadminbar [class*="dashicons"] { font-family: dashicons !important; }' );
 } );
 
@@ -450,7 +460,7 @@ add_action( 'admin_init', 'mk_admin_theme_register_settings' );
 
 function mk_admin_theme_sanitize( $input ) {
     $defaults     = mk_admin_theme_defaults();
-    $bool_fields     = [ 'sync_elementor_gutenberg', 'sync_elementor_acf', 'gutenberg_title_only', 'gutenberg_restrict_blocks', 'sidebar_resize' ];
+    $bool_fields     = [ 'sync_elementor_gutenberg', 'sync_elementor_acf', 'gutenberg_title_only', 'gutenberg_restrict_blocks', 'sidebar_resize', 'font_local' ];
     $text_fields     = [ 'gutenberg_title_only_types', 'gutenberg_restrict_blocks_types', 'gutenberg_restrict_blocks_whitelist', 'sidebar_resize_types', 'active_palette', 'palette2_name', 'font_family' ];
     $url_fields      = [ 'sidebar_resize_logo' ];
     $textarea_fields = [ 'admin_bar_links' ];
@@ -766,7 +776,21 @@ function mk_admin_theme_settings_page() {
                                 <option value="<?php echo esc_attr( $f ); ?>" <?php selected( $current_font, $f ); ?>><?php echo esc_html( $f ); ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <p class="description"><?php esc_html_e( 'Google Font applicato a tutta la dashboard.', 'mk-admin-theme' ); ?></p>
+                        <p class="description"><?php esc_html_e( 'Font applicato a tutta la dashboard.', 'mk-admin-theme' ); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e( 'Font locali', 'mk-admin-theme' ); ?></th>
+                    <td>
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="mk_admin_theme_options[font_local]"
+                                value="1"
+                                <?php checked( mk_admin_theme_get( 'font_local' ), '1' ); ?>
+                            />
+                            <?php esc_html_e( 'Usa i font inclusi nel plugin invece di Google Fonts (nessuna richiesta esterna)', 'mk-admin-theme' ); ?>
+                        </label>
                     </td>
                 </tr>
             </table>

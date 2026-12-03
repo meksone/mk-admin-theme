@@ -1,5 +1,9 @@
 # Changelog – MK Admin Theme
 
+## [1.0.33] – 2026-12-03
+### Added
+- New "Font locali" checkbox in Tipografia: loads bundled WOFF2 files (`fonts/`, latin subset of Poppins, Lexend, Montserrat) via `fonts/fonts.css` instead of Google Fonts; applies to admin, login page and frontend admin bar. Default off
+
 ## [1.0.32] – 2026-04-23
 ### Fixed
 - Admin bar custom links now parse correctly: `mk_admin_theme_get()` applies `sanitize_text_field` on read which strips newlines, collapsing all lines into one; now reads `admin_bar_links` directly from raw option in both the menu hook and the settings textarea display
